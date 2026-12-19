@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference Guide | ogg-ruby</title>
+  <meta name="description" content="Ruby FFI bindings for libogg, the OGG container format library.">
+  <link rel="icon" href="../gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="../"><img src="../gem.svg" width="36" height="36" alt="">ogg-ruby</a>
+    <a href="https://github.com/ydah/ogg-ruby">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main class="manual">
+  <aside><details open><summary>On this page</summary>
+<a href="#requirements">Requirements</a>
+<a class="sub" href="#requirements-1">Installing libogg</a>
+<a href="#usage">Usage</a>
+<a class="sub" href="#usage-1">Encoding (Packet → StreamState → Page)</a>
+<a class="sub" href="#usage-2">Decoding (SyncState → Page → StreamState → Packet)</a>
+<a href="#thread-safety">Thread Safety</a>
+</details></aside>
+  <article>
+    <h1>Reference Guide</h1>
+    <p>Examples and options from the <a href="https://github.com/ydah/ogg-ruby#readme">ogg-ruby README on main</a>. Check the <a href="https://rubygems.org/gems/ogg-ruby">published version</a> for release availability.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>Ruby 3.1+</li>
+<li>libogg installed on your system</li>
+</ul>
+<h3 id="requirements-1">Installing libogg</h3>
+<p><strong>macOS:</strong></p>
+<pre><code class="language-bash">brew install libogg
+</code></pre>
+<p><strong>Debian/Ubuntu:</strong></p>
+<pre><code class="language-bash">sudo apt-get install libogg-dev
+</code></pre>
+<p><strong>Fedora/RHEL:</strong></p>
+<pre><code class="language-bash">sudo dnf install libogg-devel
+</code></pre>
+<h2 id="usage">Usage</h2>
+<h3 id="usage-1">Encoding (Packet → StreamState → Page)</h3>
+<pre><code class="language-ruby">require &quot;ogg&quot;
+
+stream = Ogg::StreamState.new(1) # serial number
+
+# Add packets to the stream
+packet = Ogg::Packet.new(data: &quot;Hello, OGG!&quot;, bos: true, granulepos: 0, packetno: 0)
+stream.packetin(packet)
+
+packet2 = Ogg::Packet.new(data: &quot;More data&quot;, eos: true, granulepos: 1, packetno: 1)
+stream.packetin(packet2)
+
+# Extract pages
+pages = []
+while (page = stream.flush)
+  pages &lt;&lt; page.to_s
+end
+
+stream.clear
+</code></pre>
+<h3 id="usage-2">Decoding (SyncState → Page → StreamState → Packet)</h3>
+<pre><code class="language-ruby">require &quot;ogg&quot;
+
+sync = Ogg::SyncState.new
+
+# Write encoded data into sync
+sync.write(encoded_page_data)
+
+# Extract pages
+while (page = sync.pageout)
+  # Create a stream decoder with the same serial number
+  stream = Ogg::StreamState.new(page.serialno)
+  stream.pagein(page)
+
+  # Extract packets
+  while (packet = stream.packetout)
+    puts packet.data
+  end
+
+  stream.clear
+end
+
+sync.clear
+</code></pre>
+<h2 id="thread-safety">Thread Safety</h2>
+<p>libogg functions are not thread-safe. Do not share <code>SyncState</code> or <code>StreamState</code> objects across threads without external synchronization.</p>
+  </article>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/ogg-ruby">RubyGems</a>
+  <a href="https://github.com/ydah/ogg-ruby#readme">README</a>
+  <a href="https://github.com/ydah/ogg-ruby/issues">Issues</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Work with Ogg streams | ogg-ruby</title>
+  <meta name="description" content="Ruby FFI bindings for libogg, the OGG container format library.">
+  <link rel="icon" href="./gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="./"><img src="./gem.svg" width="36" height="36" alt="">ogg-ruby</a>
+    <a href="./reference/">Reference Guide</a><a href="https://github.com/ydah/ogg-ruby">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main>
+  <div class="intro">
+    <h1>Work with Ogg streams</h1>
+    <p>Ruby FFI bindings for libogg, the OGG container format library.</p>
+    <div class="actions">
+      <a class="primary" href="#start">Get started <span aria-hidden="true">→</span></a>
+      <a href="./reference/">Reference Guide</a>
+    </div>
+  </div>
+  <div class="start" id="start">
+    <section>
+      <h2>Quick start</h2>
+      <p>Install from RubyGems with Ruby ≥ 3.1.0.</p>
+      <pre><code>gem install ogg-ruby</code></pre>
+      <a href="https://github.com/ydah/ogg-ruby#requirements">Requirements on GitHub</a>
+      <a href="https://rubygems.org/gems/ogg-ruby">Releases on RubyGems</a>
+    </section>
+    <section class="example">
+      <h2>Example <small>Ruby</small></h2>
+      <pre tabindex="0"><code>require "ogg"
+
+stream = Ogg::StreamState.new(1) # serial number
+
+# Add packets to the stream
+packet = Ogg::Packet.new(data: "Hello, OGG!", bos: true, granulepos: 0, packetno: 0)
+stream.packetin(packet)
+
+packet2 = Ogg::Packet.new(data: "More data", eos: true, granulepos: 1, packetno: 1)
+stream.packetin(packet2)
+
+# Extract pages
+pages = []
+while (page = stream.flush)
+  pages &lt;&lt; page.to_s
+end
+
+stream.clear</code></pre>
+      <a href="https://github.com/ydah/ogg-ruby#usage">View example on main <span aria-hidden="true">↗</span></a>
+    </section>
+  </div>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/ogg-ruby">RubyGems</a>
+  <a href="https://github.com/ydah/ogg-ruby#readme">README</a>
+  <a href="https://github.com/ydah/ogg-ruby/issues">Issues</a>
+</footer>
+</body>
+</html>
